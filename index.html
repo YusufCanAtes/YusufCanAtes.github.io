@@ -350,7 +350,7 @@
   /* diamond band (replaces the giant name) */
   .gems { position: relative; height: var(--gh, 320px); margin-top: clamp(0px, 2vw, 24px); opacity: 0; transition: opacity 1.8s var(--ease); }
   .gems.in { opacity: 1; }
-  .gems-rot { position: absolute; top: 0; bottom: 0; left: -12%; right: -12%; transform: rotate(4deg); }
+  .gems-rot { position: absolute; top: 0; bottom: 0; left: -12%; right: -12%; }
   .gems-rot svg, .gems-rot canvas { position: absolute; left: 0; width: 100%; pointer-events: none; }
   .gems-rot canvas { top: 0; height: 100%;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%), linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
@@ -362,11 +362,17 @@
   .gem-crown { fill: url(#gCrown); }
   .gem-pav { fill: url(#gPav); }
   .gem { fill: none; stroke: url(#gStroke); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; opacity: .3; animation: gem-beat 3.6s ease-in-out infinite; transition: stroke-width .5s; }
-  .gem.hot { stroke-width: 2.1; }
+  .gem path { stroke: inherit; }
+  .gg { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .6s var(--ease); }
+  .gg.lift { transform: rotate(-8deg) scale(1.08); }
+  .gem-out { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .gg.lift .gem-out { animation: gem-draw 1s var(--ease); }
+  @keyframes gem-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .gg.hot .gem { stroke-width: 2.1; }
   .gem-sheen, .gem-spec { fill: none; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
   .gem-sheen { stroke: url(#gSheen); opacity: .9; }
   .gem-spec { stroke: url(#gSpec); stroke-width: 2.4; opacity: 0; transition: opacity .6s var(--ease); }
-  .gem-spec.on { opacity: 1; }
+  .spec-on .gem-spec { opacity: 1; }
   @keyframes gem-beat { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
   [data-theme="light"] .gem-sheen { opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .gem { animation: none; opacity: .85; } }
@@ -1000,10 +1006,10 @@
   /* ---------- diamond band: crystal facets, light sweep, stardust ---------- */
   (() => {
     const box = $("#gems"), rot = $(".gems-rot", box), svg = $("#gemsSvg"), cv = $("#gemsCv"), ctx = cv.getContext("2d");
-    const TILT = 4 * Math.PI / 180, PAD = 150, PERIOD = 3.6, STEP = 0.14;
+    const TILT = 0, PAD = 150, PERIOD = 3.6, STEP = 0.14;
     let D = 50, S = 62, W = 0, H = 0, GY = 0, x0 = 0, dpr = 1, t0 = performance.now();
     let gems = [], spec = null, specLayer = null, verts = [], dust = [], free = [], sprites = [], bokeh = [];
-    let visible = false, hover = false, running = false, light = false, hotIdx = -1;
+    let visible = false, hover = false, running = false, light = false, hotIdx = -1, liftIdx = -1;
     const m = { x: -9999, y: -9999 };
     const rnd = (a, b) => a + Math.random() * (b - a);
     const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
@@ -1060,13 +1066,14 @@
       svg.style.top = PAD + "px"; svg.style.height = gh + "px";
       svg.setAttribute("viewBox", `0 0 ${W} ${gh}`);
       const n = Math.ceil(W / S) + 1; x0 = (W - (n - 1) * S) / 2;
-      verts = []; let fills = "", strokes = "", all = "";
+      verts = []; let html = "";
       for (let i = 0; i < n; i++) {
         const cx = x0 + i * S, L = cx - D, R = cx + D, B = gh, c = GY + D * 0.6, q = D / 2;
-        const d = `M${cx} 0L${R} ${GY}L${cx} ${B}L${L} ${GY}ZM${L} ${GY}H${R}M${cx - q} ${GY}L${cx} ${c}L${cx + q} ${GY}M${cx} ${c}V${B}M${cx} 0L${cx - q} ${GY}M${cx} 0L${cx + q} ${GY}`;
-        fills += `<path class="gem-crown" d="M${cx} 0L${R} ${GY}H${L}Z"/><path class="gem-pav" d="M${L} ${GY}H${R}L${cx} ${B}Z"/>`;
-        strokes += `<path class="gem" style="animation-delay:${(i * STEP).toFixed(2)}s" d="${d}"/>`;
-        all += d;
+        const out = `M${cx} 0L${R} ${GY}L${cx} ${B}L${L} ${GY}Z`;
+        const inner = `M${L} ${GY}H${R}M${cx - q} ${GY}L${cx} ${c}L${cx + q} ${GY}M${cx} ${c}V${B}M${cx} 0L${cx - q} ${GY}M${cx} 0L${cx + q} ${GY}`;
+        html += `<g class="gg"><path class="gem-crown" d="M${cx} 0L${R} ${GY}H${L}Z"/><path class="gem-pav" d="M${L} ${GY}H${R}L${cx} ${B}Z"/>` +
+          `<g class="gem" style="animation-delay:${(i * STEP).toFixed(2)}s"><path class="gem-out" pathLength="1" d="${out}"/><path d="${inner}"/></g>` +
+          `<path class="gem-sheen" d="${out}${inner}"/><path class="gem-spec" d="${out}${inner}"/></g>`;
         [[cx, 0], [L, GY], [R, GY], [cx, B], [cx, c], [cx - q, GY], [cx + q, GY]].forEach(([px, py]) => verts.push({ x: px, y: py + PAD }));
       }
       svg.innerHTML = `<defs>
@@ -1075,8 +1082,8 @@
 <linearGradient id="gPav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-mid" stop-opacity=".08"/><stop offset="1" class="s-lo" stop-opacity="0"/></linearGradient>
 <linearGradient id="gSheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${D * 5}" y2="${D * 1.2}"><stop offset="0" stop-color="#fff4da" stop-opacity="0"/><stop offset=".5" stop-color="#fff4da"/><stop offset="1" stop-color="#fff4da" stop-opacity="0"/>${reduce ? "" : `<animateTransform attributeName="gradientTransform" type="translate" from="${-D * 6} 0" to="${W + D} 0" dur="6.5s" repeatCount="indefinite"/>`}</linearGradient>
 <radialGradient id="gSpec" gradientUnits="userSpaceOnUse" cx="-999" cy="0" r="${D * 2.6}"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="#f2e2bf" stop-opacity=".7"/><stop offset="1" stop-color="#f2e2bf" stop-opacity="0"/></radialGradient>
-</defs><g>${fills}</g><g>${strokes}</g><path class="gem-sheen" d="${all}"/><path class="gem-spec" d="${all}"/>`;
-      gems = $$(".gem", svg); spec = $("#gSpec", svg); specLayer = $(".gem-spec", svg); hotIdx = -1;
+</defs>${html}`;
+      gems = $$(".gg", svg); spec = $("#gSpec", svg); specLayer = svg; hotIdx = -1; liftIdx = -1;
       dpr = Math.min(devicePixelRatio || 1, 2);
       cv.width = W * dpr; cv.height = H * dpr;
       const pal = light ? [[143, 111, 54], [122, 92, 38], [176, 138, 70], [160, 120, 50]]
@@ -1142,14 +1149,18 @@
       return { x: dx * c - dy * s + W / 2, y: dx * s + dy * c + H / 2 };
     };
     const setHot = idx => { if (idx === hotIdx) return; hotIdx = idx; gems.forEach((g, i) => g.classList.toggle("hot", idx >= 0 && Math.abs(i - idx) <= 1)); };
+    // the diamond under the cursor tilts and redraws its outline, like the logo in the menu
+    const setLift = idx => { if (idx === liftIdx) return; if (gems[liftIdx]) gems[liftIdx].classList.remove("lift"); liftIdx = idx; if (gems[idx]) gems[idx].classList.add("lift"); };
     const onMove = (px, py) => {
       const l = toLocal(px, py);
       hover = l.y > PAD - D * 0.8 && l.y < PAD + D * 3 && l.x > 0 && l.x < W;
       m.x = l.x; m.y = l.y;
-      if (spec) { spec.setAttribute("cx", l.x.toFixed(1)); spec.setAttribute("cy", (l.y - PAD).toFixed(1)); specLayer.classList.toggle("on", hover); }
-      setHot(hover ? Math.round((l.x - x0) / S) : -1);
+      if (spec) { spec.setAttribute("cx", l.x.toFixed(1)); spec.setAttribute("cy", (l.y - PAD).toFixed(1)); specLayer.classList.toggle("spec-on", hover); }
+      const idx = Math.round((l.x - x0) / S);
+      setHot(hover ? idx : -1);
+      setLift(hover && l.y > PAD - D * 0.1 && l.y < PAD + D * 2.3 ? idx : -1);
     };
-    const leave = () => { hover = false; setHot(-1); if (specLayer) specLayer.classList.remove("on"); };
+    const leave = () => { hover = false; setHot(-1); setLift(-1); if (specLayer) specLayer.classList.remove("spec-on"); };
 
     build();
     addEventListener("resize", () => { clearTimeout(build._t); build._t = setTimeout(build, 150); });
