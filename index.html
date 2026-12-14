@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Yusuf Can Ateş</title>
 <meta name="description" content="Yusuf Can Ateş — Freelance yazılımcı. İşletmelere özel, çözüm odaklı web ve yazılım çözümleri." />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#05060a" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -102,8 +105,13 @@
   nav.hide { transform: translateY(-100%); }
   .nav-in { display: flex; align-items: center; justify-content: space-between; height: 64px; }
   .brand { font-weight: 500; font-size: 15px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
-  .brand-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-size: 15px; transition: transform .6s var(--ease); }
-  .brand:hover .brand-mark { transform: rotate(-12deg) scale(1.06); }
+  .brand-mark { width: 26px; height: 26px; display: block; flex: none; transition: transform .6s var(--ease); }
+  .brand-mark .bm-tile { fill: #0f1a3a; }
+  .brand-mark .bm-line { fill: none; stroke: #d6bc8a; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+  .brand-mark .bm-facet { stroke-dasharray: 120; stroke-dashoffset: 0; transition: stroke-dashoffset 1s var(--ease); }
+  .brand:hover .brand-mark { transform: rotate(-8deg) scale(1.08); }
+  .brand:hover .brand-mark .bm-facet { animation: bm-shine 1s var(--ease); }
+  @keyframes bm-shine { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
   .links { display: flex; gap: 4px; }
   .links a { font-size: 14px; color: var(--fg-2); padding: 6px 12px; border-radius: 99px; transition: color .25s, background-color .25s; }
   .links a:hover, .links a.active { color: var(--fg); background: var(--surface); }
@@ -480,7 +488,7 @@
 <!-- ================= NAV ================= -->
 <nav id="nav">
   <div class="wrap nav-in">
-    <a href="#top" class="brand"><span class="brand-mark">y</span>Yusuf Can Ateş</a>
+    <a href="#top" class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="bm-tile" width="64" height="64" rx="14"/><polygon class="bm-line bm-facet" points="32,10 52,26 32,54 12,26"/><line class="bm-line" x1="12" y1="26" x2="52" y2="26"/><polyline class="bm-line" points="22,26 32,38 42,26"/><line class="bm-line" x1="32" y1="38" x2="32" y2="54"/></svg>Yusuf Can Ateş</a>
     <div class="links">
       <a href="#about">Hakkımda</a>
       <a href="#work">İşler</a>
