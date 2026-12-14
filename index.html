@@ -352,7 +352,9 @@
   .gems.in { opacity: 1; }
   .gems-rot { position: absolute; top: 0; bottom: 0; left: -12%; right: -12%; transform: rotate(4deg); }
   .gems-rot svg, .gems-rot canvas { position: absolute; left: 0; width: 100%; pointer-events: none; }
-  .gems-rot canvas { top: 0; height: 100%; }
+  .gems-rot canvas { top: 0; height: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%), linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%), linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%); mask-composite: intersect; }
   .gems svg { overflow: visible; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 40%, transparent)); }
   .gems .s-hi { stop-color: var(--gold-1); }
   .gems .s-mid { stop-color: var(--accent); }
@@ -998,7 +1000,7 @@
   /* ---------- diamond band: crystal facets, light sweep, stardust ---------- */
   (() => {
     const box = $("#gems"), rot = $(".gems-rot", box), svg = $("#gemsSvg"), cv = $("#gemsCv"), ctx = cv.getContext("2d");
-    const TILT = 4 * Math.PI / 180, PAD = 110, PERIOD = 3.6, STEP = 0.14;
+    const TILT = 4 * Math.PI / 180, PAD = 150, PERIOD = 3.6, STEP = 0.14;
     let D = 50, S = 62, W = 0, H = 0, GY = 0, x0 = 0, dpr = 1, t0 = performance.now();
     let gems = [], spec = null, specLayer = null, verts = [], dust = [], free = [], sprites = [], bokeh = [];
     let visible = false, hover = false, running = false, light = false, hotIdx = -1;
@@ -1023,7 +1025,7 @@
 
     const spawnDust = init => {
       const x = Math.random() * W, kind = Math.random();
-      const p = { x, off: gauss() * sigma(x), dy: 0, vx: rnd(0.1, 0.42) * D / 50, vy: rnd(-0.05, 0.05), t: 0, life: rnd(260, 720),
+      const p = { x, off: Math.max(-2.2, Math.min(2.2, gauss())) * sigma(x), dy: 0, vx: rnd(0.1, 0.42) * D / 50, vy: rnd(-0.05, 0.05), t: 0, life: rnd(260, 720),
         ph: rnd(0, 6.3), f: rnd(0.02, 0.09), s: (Math.random() * sprites.length) | 0, bok: kind < 0.06, glint: kind > 0.975 };
       p.r = p.bok ? rnd(5, 15) * D / 50 : p.glint ? rnd(2.2, 3.4) : rnd(0.6, 2.4) * (Math.random() < 0.7 ? 0.7 : 1.15);
       p.a = p.bok ? rnd(0.1, 0.28) : rnd(0.35, 1);
