@@ -443,6 +443,8 @@ try{if(sessionStorage.getItem("yca-intro"))document.documentElement.classList.ad
   .card-feature .media { aspect-ratio: 16 / 7.6; }
   .card-feature .meta h3 { font-size: clamp(30px, 3.2vw, 48px); }
   .live { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-2); }
+  .live { white-space: nowrap; }
+  @media (max-width: 600px) { .card .meta { flex-wrap: wrap; gap: 4px 16px; } .card .live { flex-basis: 100%; } }
   .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #34d27b; box-shadow: 0 0 0 3px rgba(52,210,123,.18); }
   .feature-foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
   .feature-foot .meta-sub { max-width: 60ch; }
@@ -658,9 +660,9 @@ try{if(sessionStorage.getItem("yca-intro"))document.documentElement.classList.ad
           </div>
           <span class="media-cursor">Canlı ↗</span><span class="media-cta">Canlı demo ↗</span>
         </div>
-        <div class="meta"><h3>KOLTUK</h3><span class="meta-year mono live">Yayında</span></div>
+        <div class="meta"><h3>KOLTUK</h3><span class="meta-year mono live">Kendi projem · Çalışan demo</span></div>
         <div class="feature-foot">
-          <p class="meta-sub">Berber ve kuaförler için online randevu sistemi. Müşteriler personel, hizmet ve uygun saati seçip saniyeler içinde randevu alıyor; işletme tüm randevuları kendi panelinden yönetiyor.</p>
+          <p class="meta-sub">Berber ve kuaförler için geliştirdiğim online randevu sistemi. Müşteri personelini, hizmetini ve boş saati seçip randevusunu alabiliyor, işletme de tüm randevuları kendi panelinden yönetebiliyor.</p>
         </div>
         <div class="tags"><span class="tag">Next.js</span><span class="tag">React</span><span class="tag">Tailwind CSS</span><span class="tag">shadcn/ui</span><span class="tag">Cloudflare Workers</span><span class="tag">REST API</span></div>
       </a>
@@ -772,7 +774,7 @@ try{if(sessionStorage.getItem("yca-intro"))document.documentElement.classList.ad
 
     <div class="c-grid">
       <div class="c-col rv"><span class="mono">Sosyal</span><a href="https://www.linkedin.com/in/yusuf-can-ate%C5%9F-58407b389/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/yusufcanats_/" target="_blank" rel="noopener">Instagram</a></div>
-      <div class="c-col rv"><span class="mono">Kod</span><a href="https://github.com/YusufCanAtes" target="_blank" rel="noopener">GitHub</a><a href="https://berber-randevu-c7f27c65858c997e.wv9f7zrz8d.workers.dev/" target="_blank" rel="noopener">KOLTUK (canlı)</a></div>
+      <div class="c-col rv"><span class="mono">Kod</span><a href="https://github.com/YusufCanAtes" target="_blank" rel="noopener">GitHub</a><a href="https://berber-randevu-c7f27c65858c997e.wv9f7zrz8d.workers.dev/" target="_blank" rel="noopener">KOLTUK (demo)</a></div>
       <div class="c-col rv"><span class="mono">Konum</span><span style="color:var(--fg-2)">Sakarya, Türkiye</span><span style="color:var(--fg-2)">Uzaktan çalışmaya açık</span></div>
       <div class="c-col rv"><span class="mono">Hızlı</span><button id="copyBtn">E-postayı kopyala →</button></div>
     </div>
